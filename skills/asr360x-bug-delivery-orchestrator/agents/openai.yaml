@@ -1,4 +1,0 @@
-interface:
-  display_name: "ASR360x Bug 连续交付"
-  short_description: "按当前授权顺序处理多个 Bug，复用回执并恢复已有交付的未完成阶段"
-  default_prompt: "使用 $asr360x-bug-delivery-orchestrator 按最新范围顺序处理选定的多个 Bug，或继续已有交付的未完成阶段。"

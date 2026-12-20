@@ -55,3 +55,13 @@ function Add-AsrMsysBuildPathsToCommand {
     }
     return $effective
 }
+
+function Assert-AsrBuildIntegrity {
+    param([Parameter(Mandatory = $true)][string]$RepoPath)
+
+    $checker = Join-Path $PSScriptRoot 'asr360x_build_integrity.py'
+    & python -X utf8 $checker --repo $RepoPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "ASR360x build integrity check failed (exit $LASTEXITCODE); see the affected process or paths above."
+    }
+}

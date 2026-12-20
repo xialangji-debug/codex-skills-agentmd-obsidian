@@ -139,7 +139,7 @@ Codex 原生扩展点：
 <summary>当前公开 Skills</summary>
 
 <!-- BEGIN PUBLIC SKILLS -->
-`asr3601-cross-branch-porting`, `asr3601-lvgl-firmware-triage`, `asr3601-project-onboard`, `asr3602-local-build-flash`, `asr360x-bug-delivery-orchestrator`, `catstudio-log-extractor`, `obsidian-fix-pattern-memory`, `zentao-bug-resolver`, `zentao-bug-triage`。
+`asr3601-project-onboard`, `asr3602-local-build-flash`, `catstudio-log-extractor`, `zentao-bug-resolver`, `zentao-bug-triage`。
 <!-- END PUBLIC SKILLS -->
 
 </details>

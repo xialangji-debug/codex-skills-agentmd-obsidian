@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import importlib.util
 import subprocess
 import sys
@@ -44,12 +45,27 @@ with tempfile.TemporaryDirectory(prefix="project-onboard-") as temp:
     subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
     subprocess.run(["git", "-C", str(repo), "commit", "-qm", "base"], check=True)
     result = run_script(repo, "--prepare")
-    assert result.returncode == 0, result.stderr
-    assert "NEEDS_CONFIGURATION" in result.stdout  # Unknown targets still support source work.
-    assert sorted(p.name for p in (repo / ".codex-project").iterdir()) == ["variant.md"]
+    assert result.returncode == 2 and "NEEDS_CONFIGURATION" in result.stdout
+    assert not (repo / ".codex-project/variant.md").exists()
+    assert not (repo / "AGENTS.md").exists()
+    # Register a real synthetic profile. Missing bindings must never create a view.
+    import asr360x_profile_store as store
+    fixture = SCRIPT.resolve().parents[3] / "runtime/test_asr3602_build_profile.py"
+    spec = importlib.util.spec_from_file_location("profile_fixture", fixture)
+    assert spec and spec.loader
+    fixtures = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fixtures)
+    sample = Path(temp) / "fixture"
+    sample.mkdir()
+    adapter = fixtures.BuildProfileTests().make_repo(sample)
+    for folder in ("config", "src", "out"):
+        shutil.copytree(sample / folder, repo / folder)
+    store.register(repo, adapter, "offline fixture")
+    result = run_script(repo, "--prepare")
+    assert result.returncode == 0, result.stdout + result.stderr
     assert (repo / "AGENTS.md").exists()
     view = repo / ".codex-project/variant.md"
-    assert onboard.variant_fields(view.read_text(encoding="utf-8"))["构建命令"] == "未确认"
+    assert onboard.variant_fields(view.read_text(encoding="utf-8"))["构建命令"].startswith("make craneg_modem_watch ")
     first_time = view.stat().st_mtime_ns
     assert run_script(repo, "--prepare").returncode == 0
     assert view.stat().st_mtime_ns == first_time
@@ -68,6 +84,9 @@ with tempfile.TemporaryDirectory(prefix="project-onboard-") as temp:
     assert run_script(repo, "--prepare").returncode == 0
     assert run_script(repo, "--check").returncode == 0
     subprocess.run(["git", "-C", str(repo), "branch", "-m", "changed-branch"], check=True)
+    assert run_script(repo, "--prepare").returncode == 2
+    assert onboard.variant_fields(view.read_text(encoding="utf-8"))["branch"] == "main"
+    store.register(repo, adapter, "changed branch fixture")
     assert run_script(repo, "--prepare").returncode == 0
     assert onboard.variant_fields(view.read_text(encoding="utf-8"))["branch"] == "changed-branch"
 

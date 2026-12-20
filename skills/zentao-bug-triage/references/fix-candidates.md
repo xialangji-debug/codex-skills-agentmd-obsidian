@@ -1,7 +1,7 @@
 # Repair candidates after Bug lookup
 
 The snapshot's memory_linkage.js performs read-only clue discovery. It reuses the
-canonical fix-pattern format owned by obsidian-fix-pattern-memory. The registry
+canonical fix-pattern format. The registry
 is ~/.codex/active-projects.json; only enabled ASR projects supply managed source
 targets. Keep project names and paths out of reusable matching rules.
 
@@ -18,7 +18,7 @@ shared product names. No candidate is also a useful result, with bounded coverag
 
 ## Source and target comparison
 
-Use asr3601-cross-branch-porting for a concrete source-target comparison:
+Compare the exact source and target:
 
 - Resolve the current target from live checkout evidence. Compare the candidate's
   exact source branch/commit and relevant code with that target, using git show,
@@ -49,6 +49,5 @@ with unassessed provenance. Do not promote its wording to structured acceptance.
 
 Lookup and comparison do not change firmware, branches, canonical notes or
 Zentao state. When a fix is already authorized, continue through the owning
-implementation skill without asking again. Record an actual completed fix once
-through obsidian-fix-pattern-memory. Do not turn every candidate into a new note
+implementation skill without asking again. Record a completed fix only on explicit request. Do not turn every candidate into a new note
 or validation-debt item.

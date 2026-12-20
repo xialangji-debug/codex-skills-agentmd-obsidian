@@ -14,7 +14,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
-from asr360x_context import gather, read_yl
+from asr360x_context import gather, read_yl, yl_defines
 
 PROFILE_PATH = Path('.codex-project/asr3602-build-profile.json')
 
@@ -370,8 +370,7 @@ def release_snapshot(repo: Path, adapter: Path, version: str, *, write: bool = T
              'commit': git(repo, 'rev-parse', 'HEAD'), 'profile': profile,
              'profileSha256': digest(encoded(profile)), 'kind': 'release-configuration'}
     header = (repo / 'gui/lv_watch/lv_apps/yl/yl.h').read_text(encoding='utf-8-sig', errors='replace')
-    software = re.search(r'#define\s+yl_soft_ver\s+"([^"]+)"', header)
-    value['softwareVersion'] = software.group(1) if software else ''
+    value['softwareVersion'] = yl_defines(header).get('yl_soft_ver', '')
     path = release_path(repo, binding['branch'], version)
     if write:
         with record_lock(path):

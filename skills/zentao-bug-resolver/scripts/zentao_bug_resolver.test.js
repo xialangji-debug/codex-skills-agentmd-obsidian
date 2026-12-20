@@ -54,7 +54,9 @@ const builds = [
   { value: "release", text: "发布版本" },
 ];
 assert.deepStrictEqual(resolver.pickBuildOption(builds, "release"), { value: "release", label: "发布版本" });
-assert.deepStrictEqual(resolver.pickBuildOption(builds, "missing-branch"), {
+assert.throws(() => resolver.pickBuildOption(builds, "missing-branch"), /Cannot find exact/);
+assert.throws(() => resolver.pickBuildOption([...builds, {value: "LT36_APP"}, {value: "LT36_XCX"}], "LT36", true), /Cannot find exact/);
+assert.deepStrictEqual(resolver.pickBuildOption(builds, "missing-branch", true), {
   value: "trunk",
   label: "主干",
   fallbackFrom: "missing-branch",

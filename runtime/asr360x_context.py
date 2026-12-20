@@ -72,17 +72,23 @@ def repository_id(info: RepoInfo) -> str:
     return identity_hash(source, 12)
 
 
+def yl_defines(text: str) -> dict[str, str]:
+    # Retain quoted literals (including URLs), never match a commented define.
+    clean = re.sub(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.*?(?:\*/|\Z)',
+                   lambda m: ' ' + '\n' * m[0].count('\n') if m[0].startswith('/') else m[0],
+                   text.lstrip('\ufeff'), flags=re.S)
+    result = {}
+    for key, value in re.findall(r'^[ \t]*#[ \t]*define[ \t]+(yl_(?:device_name|device_ver|hw_ver|soft_ver))[ \t]+"([^"\r\n]+)"', clean, re.M):
+        if key in result:
+            raise ValueError(f'Ambiguous yl.h definition: {key}')
+        result[key] = value
+    return result
+
+
 def read_yl(repo: Path) -> dict[str, str]:
     yl = repo / "gui" / "lv_watch" / "lv_apps" / "yl" / "yl.h"
-    values = {"yl_device_name": "不可用", "yl_device_ver": "不可用", "yl_hw_ver": "不可用"}
-    if not yl.exists():
-        return values
-    text = yl.read_text(encoding="utf-8", errors="replace")
-    for key in values:
-        m = re.search(rf"#define\s+{re.escape(key)}\s+\"([^\"]+)\"", text)
-        if m:
-            values[key] = m.group(1)
-    return values
+    values = yl_defines(yl.read_text(encoding="utf-8", errors="replace")) if yl.exists() else {}
+    return {key: values.get(key, "不可用") for key in ("yl_device_name", "yl_device_ver", "yl_hw_ver")}
 
 
 def parse_project_map(path: Path) -> list[tuple[list[str], list[str], list[str], Mapping]]:

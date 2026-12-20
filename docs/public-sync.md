@@ -6,6 +6,12 @@ README inventory and `skills-index/index.md` from the same list. `retired_skills
 permits removal of named obsolete Skill copies without reading their local archives.
 Never infer public eligibility from local installation or copy a private Vault.
 
+`public_variants` pins reviewed repository versions instead of installed files.
+Update those variants separately after review. `public_only_files` preserves
+listed helpers and tests absent from the installation. If a variant disappears
+or a public-only path appears in the installation, review the manifest again.
+Both sets remain subject to the full candidate and staged privacy scans.
+
 ## Routine Sync
 
 1. Verify the exact origin and a clean dedicated checkout. GitHub commands run

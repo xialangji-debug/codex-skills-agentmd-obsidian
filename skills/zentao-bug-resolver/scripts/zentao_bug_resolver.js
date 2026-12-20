@@ -456,6 +456,8 @@ function resolveExpectedProduct(args, ctx) {
   return product;
 }
 
+const derivedBranch = Symbol("derivedBranch");
+
 function validateItems(items, defaults, ctx) {
   for (const item of items) {
     item.id = `${item.id || ""}`.trim().replace(/^#/, "");
@@ -472,6 +474,7 @@ function validateItems(items, defaults, ctx) {
       throw new Error(`Bug #${item.id} uses ${item.resolution}; add a comment or use fixed.`);
     }
     if (item.resolution === "fixed" && !item.resolvedBuild) {
+      item[derivedBranch] = defaults.buildCurrentBranch;
       item.resolvedBuild = defaults.buildCurrentBranch ? ctx.branch : "trunk";
     }
   }
@@ -646,14 +649,19 @@ async function fillComment(page, frame, comment) {
   return postedComment;
 }
 
-function pickBuildOption(items, requested) {
-  try {
-    return pickOption(items, requested || "trunk", "resolvedBuild");
-  } catch (error) {
-    if (["trunk", "主干"].includes(normalize(requested))) throw error;
-    const fallback = pickOption(items, "trunk", "resolvedBuild");
-    return { ...fallback, fallbackFrom: requested };
+function pickBuildOption(items, requested, useCurrentBranch = false) {
+  const key = normalize(requested);
+  if (!key) throw new Error("Missing resolved build.");
+  const matches = items.filter(item => [item.value, item.text].some(v => normalize(v) === key));
+  if (matches.length === 1) {
+    const [item] = matches;
+    return { value: item.value, label: item.text || item.value };
   }
+  const partial = items.some(item => [item.value, item.text].some(v => normalize(v).includes(key)));
+  if (useCurrentBranch && !partial && !["trunk", "主干"].includes(key)) {
+    return { ...pickBuildOption(items, "trunk"), fallbackFrom: requested };
+  }
+  throw new Error(`Cannot find exact resolvedBuild option: ${requested}`);
 }
 
 async function formDataSnapshot(frame) {
@@ -839,7 +847,7 @@ async function processBug(page, args, item) {
 
   const resolution = pickOption(state.resolutionOptions, item.resolution, "resolution");
   const build = item.resolution === "fixed"
-    ? pickBuildOption(state.buildOptions, item.resolvedBuild || "trunk")
+    ? pickBuildOption(state.buildOptions, item.resolvedBuild || "trunk", item[derivedBranch])
     : (item.resolvedBuild ? pickOption(state.buildOptions, item.resolvedBuild, "resolvedBuild") : { value: "", label: "" });
   const assignee = item.assignTo
     ? pickOption(state.assignOptions, item.assignTo, "assignedTo")
