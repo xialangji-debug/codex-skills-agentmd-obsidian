@@ -1,4 +1,6 @@
 interface:
-  display_name: "禅道 Bug 解决"
-  short_description: "按已有授权直接提交或预览开发侧解决状态，并同步精确目标证据"
-  default_prompt: "使用 $zentao-bug-resolver 处理选定 Bug；已有明确提交授权和精确修复凭据时直接提交，否则先预览。"
+  display_name: Zentao Bug Resolver
+  short_description: 复用明确授权，保留负责人并标记已解决
+  default_prompt: Use $zentao-bug-resolver for the exact selected Bugs. Reuse explicit
+    authorization when matching fix evidence exists; otherwise preview first. Preserve
+    assignee and verify the resulting status.

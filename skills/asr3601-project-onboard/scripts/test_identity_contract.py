@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Offline target identity contract across onboarding, memory, and resolver."""
+"""Offline target identity contract across onboarding and resolver."""
 
 from __future__ import annotations
 
-import argparse
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -27,7 +27,6 @@ def load(name: str, path: Path):
 
 
 onboard = load("identity_onboard", Path(__file__).with_name("project_onboard.py"))
-memory = load("identity_memory", SKILLS / "obsidian-fix-pattern-memory/scripts/fix_memory.py")
 RESOLVER = SKILLS / "zentao-bug-resolver/scripts/zentao_bug_resolver.js"
 NODE_PROBE = """
 const resolver = require(process.argv[1]);
@@ -50,7 +49,13 @@ class IdentityContractTests(unittest.TestCase):
         variant_path.parent.mkdir(exist_ok=True)
         variant_path.write_text(variant, encoding="utf-8")
         fields = onboard.variant_fields(variant)
-        canonical = memory.target_context(argparse.Namespace(repo=str(root), branch=branch))
+        def digest(value, length):
+            return hashlib.sha256(" ".join(value.split()).encode("utf-8")).hexdigest()[:length]
+
+        repo_id = digest(root.as_posix().lower(), 12)
+        variant_id = digest(product.lower(), 12)
+        canonical = {"repo_id": repo_id, "variant_id": variant_id,
+                     "target_id": digest("|".join([repo_id, branch, version, variant_id]), 16)}
         result = subprocess.run(
             ["node", "-e", NODE_PROBE, str(RESOLVER), str(root), branch],
             capture_output=True, text=True, encoding="utf-8", check=True,
@@ -59,11 +64,9 @@ class IdentityContractTests(unittest.TestCase):
         for key in ("repo_id", "variant_id", "target_id"):
             self.assertEqual(fields[key], canonical[key], f"onboard {key}")
             self.assertEqual(resolver[key], canonical[key], f"resolver {key}")
-        canonical["bug_ids"] = ["1001"]
-        self.assertTrue(memory.event_target_match(canonical, {"target_id": resolver["target_id"], "bug_id": "1001"}))
         return canonical
 
-    def test_uppercase_identity_matches_existing_canonical_memory(self) -> None:
+    def test_uppercase_identity_matches_canonical_format(self) -> None:
         with tempfile.TemporaryDirectory(prefix="identity-contract-") as temp:
             self.target(Path(temp), "TW18_LT52_APP_MAIN", "LT52_ASR3602_F001")
 

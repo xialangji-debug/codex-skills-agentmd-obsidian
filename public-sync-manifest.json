@@ -37,18 +37,18 @@
   ],
   "retired_skills": [
     "aa-skill-router",
+    "asr3601-cross-branch-porting",
     "asr3601-fix-closeout-reporter",
+    "asr3601-lvgl-firmware-triage",
     "asr3601-protocol-branch-matrix",
+    "asr360x-bug-delivery-orchestrator",
+    "obsidian-fix-pattern-memory",
     "skill-usage-tracker"
   ],
   "skills": [
-    "asr3601-cross-branch-porting",
-    "asr3601-lvgl-firmware-triage",
     "asr3601-project-onboard",
     "asr3602-local-build-flash",
-    "asr360x-bug-delivery-orchestrator",
     "catstudio-log-extractor",
-    "obsidian-fix-pattern-memory",
     "zentao-bug-resolver",
     "zentao-bug-triage"
   ],
@@ -91,5 +91,42 @@
     ".env",
     ".env.*",
     "*.private.local.*"
+  ],
+  "public_variants": [
+    "skills/asr3602-local-build-flash/SKILL.md",
+    "skills/asr3602-local-build-flash/agents/openai.yaml",
+    "skills/asr3602-local-build-flash/scripts/flash_verified_package.py",
+    "skills/asr3602-local-build-flash/scripts/local_build_flash.ps1",
+    "skills/zentao-bug-resolver/scripts/zentao_bug_resolver.test.js",
+    "skills/catstudio-log-extractor/references/offline-profiles.md",
+    "skills/zentao-bug-resolver/SKILL.md",
+    "skills/zentao-bug-resolver/scripts/zentao_bug_resolver.js",
+    "skills/zentao-bug-triage/SKILL.md",
+    "skills/zentao-bug-triage/references/local-storage.md",
+    "skills/zentao-bug-triage/references/project-map.md",
+    "skills/zentao-bug-triage/scripts/zentao_bug_snapshot.js"
+  ],
+  "public_only_files": [
+    "skills/asr3601-project-onboard/references/branch-profiles.md",
+    "skills/asr3601-project-onboard/scripts/test_identity_contract.py",
+    "skills/asr3601-project-onboard/scripts/test_project_onboard.py",
+    "skills/asr3602-local-build-flash/references/flash-capture.md",
+    "skills/asr3602-local-build-flash/scripts/embedded_target_preflight.ps1",
+    "skills/asr3602-local-build-flash/scripts/test_embedded_target_preflight.ps1",
+    "skills/asr3602-local-build-flash/scripts/test_local_build_flash.ps1",
+    "skills/catstudio-log-extractor/profiles/c10-bugs.json",
+    "skills/catstudio-log-extractor/scripts/extract_bug_evidence.py",
+    "skills/catstudio-log-extractor/scripts/test_bug_evidence_presets.py",
+    "skills/zentao-bug-resolver/references/corrective-operations.md",
+    "skills/zentao-bug-triage/references/fix-candidates.md",
+    "skills/zentao-bug-triage/references/next-bug.md",
+    "skills/zentao-bug-triage/scripts/memory_linkage.js",
+    "skills/zentao-bug-triage/scripts/test_bug_labels.js",
+    "skills/zentao-bug-triage/scripts/test_memory_linkage.js",
+    "skills/zentao-bug-triage/scripts/test_project_matching.js",
+    "skills/zentao-bug-triage/scripts/test_snapshot_reconcile.py",
+    "skills/zentao-bug-triage/scripts/test_zentao_bug_fast_fetch.py",
+    "skills/zentao-bug-triage/scripts/zentao_bug_fast_fetch.py",
+    "skills/zentao-bug-triage/scripts/zentao_snapshot_reconcile.py"
   ]
 }

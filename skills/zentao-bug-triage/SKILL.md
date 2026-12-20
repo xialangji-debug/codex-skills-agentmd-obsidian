@@ -18,7 +18,7 @@ list request must not preload every Bug's details or attachments.
 | `全部深挖` / `回归对账` / historical status review | Deep/Reconcile | Explicit full details and exact-target reconciliation |
 
 If the user already supplied full steps, actual/expected behavior, and local
-evidence, skip Zentao fetching and use `asr3601-lvgl-firmware-triage`.
+evidence, skip Zentao fetching and investigate the supplied evidence directly.
 
 ## List Fast Path
 
@@ -52,8 +52,7 @@ python -X utf8 "$env:USERPROFILE\.codex\skills\zentao-bug-triage\scripts\zentao_
 This path opens the selected detail, records current status and activation
 history, downloads its attachments, and creates `work-items.md`. Build one Bug
 capsule containing title, status, steps, actual, expected, latest activation,
-attachment paths, product, observed time, and repair candidates. Hand only that capsule to
-`asr3601-lvgl-firmware-triage`; do not carry another Bug's attachments,
+attachment paths, product, observed time, and repair candidates. Use only that capsule for diagnosis; do not carry another Bug's attachments,
 hypotheses, or repair eligibility into the task.
 
 For selected-Bug investigation, follow [repair candidate assessment](references/fix-candidates.md)
@@ -66,8 +65,7 @@ the user has authorized a fix.
 For `查下一个`, skipping, or selecting the next unfixed Bug, read
 [next-Bug navigation](references/next-bug.md). Reuse the current session's list,
 candidate receipts, and per-Bug outcomes. Keep a compact in-task cursor; a plain
-list still creates no repair queue. An existing ordered delivery remains owned
-by asr360x-bug-delivery-orchestrator and its state.
+list still creates no repair queue. Resume ordered work from its saved cursor and receipts.
 
 ## Deep And Reconcile Modes
 

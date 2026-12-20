@@ -72,6 +72,8 @@ def load_manifest(path: Path) -> dict[str, object]:
         "global_files",
         "skills",
         "retired_skills",
+        "public_variants",
+        "public_only_files",
         "mcp_packages",
         "exclude_globs",
     }
@@ -257,6 +259,36 @@ def build_candidate(
             managed_files.add(destination)
     if mcp_names != sorted(mcp_names):
         raise SyncError("public MCP packages must be sorted")
+
+    # Public-only tools/tests have no installed counterpart. Site-specific
+    # files use their reviewed repository version, never the local deployment.
+    seen = set()
+    for key in ("public_variants", "public_only_files"):
+        entries = manifest.get(key, [])
+        if not isinstance(entries, list):
+            raise SyncError(f"{key} must be a list")
+        for item in entries:
+            path = normalized_relative(item, key)
+            if (len(path.parts) < 3 or path.parts[0] != "skills"
+                    or path.parts[1] not in skills or path in seen
+                    or is_excluded(Path(*path.parts[2:]), patterns)):
+                raise SyncError(f"invalid public override: {path}")
+            seen.add(path)
+            target = candidate_root / path
+            if target.is_file() != (key == "public_variants"):
+                raise SyncError(f"public source inventory changed: {path}")
+            source = repo_root / path
+            if source.resolve() != source:
+                raise SyncError(f"unexpected public override link: {path}")
+            copy_candidate_file(source, target)
+
+    # The local shared-checkout policy includes machine-specific repository names.
+    rules = candidate_root / "AGENTS.md"
+    if rules.is_file():
+        text = rules.read_text(encoding="utf-8")
+        text = re.sub(r"(?m)^- `Desktop/inside` .*?$",
+                      "- Reuse clean, idle shared checkouts; ask before creating another checkout.", text)
+        rules.write_text(text, encoding="utf-8", newline="\n")
 
     readme_path = repo_root / "README.md"
     if not readme_path.is_file():

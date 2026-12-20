@@ -163,6 +163,29 @@ class PublicSnapshotSyncTests(unittest.TestCase):
             self.repo.joinpath("skills/public-skill/SKILL.md").read_bytes(), original
         )
 
+    def test_reviewed_variant_is_scanned_instead_of_installed_copy(self) -> None:
+        name = "skills/public-skill/SKILL.md"
+        data = json.loads(self.manifest.read_text(encoding="utf-8"))
+        data["public_variants"] = [name]
+        self.manifest.write_text(json.dumps(data), encoding="utf-8")
+        private = "C:" + r"\Users\private-user\project"
+        (self.codex_home / name).write_text(private, encoding="utf-8")
+        result = self.run_sync(denylist=self.denylist)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        (self.repo / name).write_text(private, encoding="utf-8")
+        result = self.run_sync(denylist=self.denylist)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("literal-windows-user-path", result.stdout)
+        self.assertNotIn("private-user", result.stdout)
+
+    def test_public_only_collision_requires_review(self) -> None:
+        data = json.loads(self.manifest.read_text(encoding="utf-8"))
+        data["public_only_files"] = ["skills/public-skill/SKILL.md"]
+        self.manifest.write_text(json.dumps(data), encoding="utf-8")
+        result = self.run_sync(denylist=self.denylist)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("public source inventory changed", result.stderr + result.stdout)
+
     def test_check_ignores_line_ending_only_difference(self) -> None:
         result = self.run_sync("--apply", denylist=self.denylist)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
