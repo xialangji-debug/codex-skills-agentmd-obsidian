@@ -3,8 +3,14 @@ function Resolve-AsrBranchBuildProfile {
     param(
         [Parameter(Mandatory)][string]$RepoPath,
         [string]$AdapterPath,
+        [object]$ReleasePlan,
         [switch]$ReadOnly
     )
+    if (-not $ReadOnly -and $null -eq $ReleasePlan) {
+        $guard = & python -B -X utf8 (Join-Path $env:USERPROFILE '.codex\scripts\asr360x_target.py') guard --repo $RepoPath
+        if ($LASTEXITCODE -ne 0) { throw "Maintenance target mismatch: $guard" }
+        foreach ($notice in $guard) { Write-Warning ($notice | ConvertFrom-Json) }
+    }
     $defaultPath = [System.IO.Path]::GetFullPath((Join-Path $RepoPath '.codex-project\asr3602-build-profile.json'))
     if ([string]::IsNullOrWhiteSpace($AdapterPath)) { $AdapterPath = $defaultPath }
     if (-not [System.IO.Path]::IsPathRooted($AdapterPath)) { $AdapterPath = Join-Path $RepoPath $AdapterPath }

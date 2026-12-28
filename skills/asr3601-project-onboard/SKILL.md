@@ -9,6 +9,8 @@ description: Initialize or refresh local project context and a canonical variant
 
 ## 执行
 
+- 维护目标按 `%USERPROFILE%\.codex\skills-index\firmware\index.md` 的维护线防错流程处理；切换前 resolve，确认单次非默认线时先 begin 并仅在本任务传票据。写入准备前内置核对，不据禅道或目录选分支。
+
 ```powershell
 # 只读检查：默认不写；配置缺失/绑定不符时明确停止，不猜参数。
 python -B -X utf8 "$env:USERPROFILE\.codex\skills\asr3601-project-onboard\scripts\project_onboard.py" --repo . --dry-run --json

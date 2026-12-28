@@ -50,6 +50,14 @@ with tempfile.TemporaryDirectory(prefix="project-onboard-") as temp:
     assert not (repo / "AGENTS.md").exists()
     # Register a real synthetic profile. Missing bindings must never create a view.
     import asr360x_profile_store as store
+    policy = store.store_root(repo) / "maintenance.json"
+    policy.parent.mkdir(parents=True, exist_ok=True)
+    policy.write_bytes(store.encoded({"schemaVersion": 1, "lines": [{"branch": "main", "role": "unverified"}]}))
+    blocked = run_script(repo, "--prepare")
+    assert blocked.returncode == 2 and "TARGET_REVIEW_REQUIRED" in blocked.stdout, blocked
+    assert not (repo / ".codex-project/variant.md").exists()
+    assert not (repo / "AGENTS.md").exists()
+    policy.unlink()
     fixture = SCRIPT.resolve().parents[3] / "runtime/test_asr3602_build_profile.py"
     spec = importlib.util.spec_from_file_location("profile_fixture", fixture)
     assert spec and spec.loader
@@ -91,7 +99,7 @@ with tempfile.TemporaryDirectory(prefix="project-onboard-") as temp:
     assert onboard.variant_fields(view.read_text(encoding="utf-8"))["branch"] == "changed-branch"
 
 
-def mapping_entry(*, branch="SAMPLE", version="MODEL_A", project="Project A", products=("Product A",), status="confirmed", verified="true", local_tokens=()):
+def mapping_entry(*, branch="SAMPLE_MAIN", version="MODEL_A", project="Project A", products=("Product A",), status="confirmed", verified="true", local_tokens=()):
     lines = ["- branch_contains:", f"    - {branch}", "  yl_device_ver_contains:", f"    - {version}", "  zentao_names:", f"    - {project}"]
     if products:
         lines.append("  product_names:")
@@ -112,6 +120,7 @@ with tempfile.TemporaryDirectory(prefix="project-onboard-mapping-") as temp:
     project_map = repo / "synthetic-map.md"
     cases = [
         ("full match", mapping_entry(), "SAMPLE_MAIN", "MODEL_A_V1", True),
+        ("prefix only", mapping_entry(branch="SAMPLE"), "SAMPLE_MAIN", "MODEL_A_V1", False),
         ("version mismatch", mapping_entry(), "SAMPLE_MAIN", "MODEL_B_V1", False),
         ("reverse short branch", mapping_entry(branch="SAMPLE_LONG"), "SAMPLE", "MODEL_A_V1", False),
         ("needs confirmation", mapping_entry(status="needs-confirmation"), "SAMPLE_MAIN", "MODEL_A_V1", False),
@@ -131,8 +140,10 @@ with tempfile.TemporaryDirectory(prefix="project-onboard-mapping-") as temp:
         with patch.object(onboard, "PROJECT_MAP", project_map):
             fields = onboard.variant_fields(onboard.render_files(info)[".codex-project/variant.md"])
         actual = fields["映射状态"] == "confirmed"
+        if not confirmed:
+            assert fields["project_id"] == fields["product_id"] == "未确认", name
         if actual != confirmed:
             failures.append(f"{name}: expected confirmed={confirmed}, got {fields['映射状态']}")
     assert not failures, "\n".join(failures)
 
-print("project onboard tests passed (including 12 mapping boundary cases)")
+print(f"project onboard tests passed (including {len(cases)} mapping boundary cases)")

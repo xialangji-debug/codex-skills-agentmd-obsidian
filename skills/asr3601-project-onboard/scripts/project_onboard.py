@@ -209,6 +209,14 @@ def main() -> int:
         parser.error("--configuration-receipt requires --refresh-view")
     repo = Path(args.repo).resolve()
     write = (args.write or args.prepare or args.refresh_view) and not (args.dry_run or args.check)
+    notices = []
+    if write and not args.refresh_view:
+        from asr360x_target import guard
+        try:
+            notices = (guard(repo) or {}).get('warnings', [])
+        except (ValueError, OSError, RuntimeError, KeyError, TypeError) as exc:
+            print(json.dumps({"configuration": {"status": "TARGET_REVIEW_REQUIRED", "error": str(exc)}, "written": []}, ensure_ascii=False))
+            return 2
     try:
         config = configuration_from_receipt(repo, args.configuration_receipt) if args.refresh_view else prepare(repo, write=write)
     except (ValueError, OSError, RuntimeError) as exc:
@@ -234,6 +242,10 @@ def main() -> int:
     changed = write_files(info, files, args.force) if write else []
     result = shared.context_from_info(info, match_mapping(info))
     result.update({"configuration": config, "written": changed, "snapshot_id": task_snapshot_id(info, files)})
+    if notices:
+        result['warnings'] = notices
+        if not args.json:
+            print('\n'.join(notices), file=sys.stderr)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif write:

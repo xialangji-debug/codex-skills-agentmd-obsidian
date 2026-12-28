@@ -10,6 +10,7 @@
 - Default to the current checkout, suitable existing worktrees and content-matched build caches. Do not routinely create worktrees, copy projects or generate backup archives/snapshots. Prefer existing Git history, or a lightweight local branch when a recovery point is necessary; a branch alone does not save uncommitted files. Preserve unrelated changes and staging without unauthorized commits/stashes.
 - Reuse clean, idle shared checkouts; ask before creating another checkout.
 - 当前目录已检出本次目标分支时，直接在当前目录工作，即使已有暂存、未暂存或未跟踪文件。只核对当前目录状态并保护已有改动，提交时只纳入本次任务的修改，无需检查其他目录。需要换到其他工作目录或切换分支时，以 `git worktree list` 核对路径和分支，检查拟使用目录的 `git status --porcelain=v1 --untracked-files=all` 以及任务占用。目录干净且空闲时继续；有本地改动或占用时，报告该目录、分支和修改或占用情况，等待用户安排。保留现场，禁止为腾目录自行 stash、提交、丢弃或另建工作树。
+- 上条例外：ASR360x 切换分支时，工作树空闲且 `gui/lv_watch/lv_apps/yl/yl.h` 无暂存改动，核实该文件的未暂存差异仅为 `yl_device_ver` 中的版本日期时间戳（`YYYYMMDD_HHMM`）后，直接丢弃该文件的时间戳改动，无需询问。重新检查工作树；有其他改动或无法确认时，保留现场并按上条处理。
 - UI evaluation, design, changes and acceptance default to visible delivery through `%USERPROFILE%\.codex\skills\ui-assets-preview\SKILL.md`, including when screenshots were not separately requested. Show the affected actual UI or a clearly labelled proposal/fallback, following the requested stage and relevant platform owner.
 - 默认先报结论和相对上次影响决定的变化：哪些能继续、缺什么证据、下一步或需要用户决定什么。保留关键对象、异常、实际验证范围及重要副作用；不复述无变化的过程或整份清单，要求明细时展开。
 - Scale verification to the change and reuse passing results unless changes, failures or unresolved concerns invalidate them. For multi-agent work, one owner tests the merged version; others reproduce only specific review concerns.
@@ -24,10 +25,11 @@
 
 ## Project And Skill Routing
 
+- ASR360x 分支切换、改固件或提交前，遵循 `%USERPROFILE%\.codex\skills-index\firmware\index.md` 的维护线防错流程：查代码不设门槛，抓 Bug 只认准确禅道目标；切换先 resolve，当前已在目标时轻量模式用 begin 一次选线并记录基线，提交前由 Codex 复用原 ticket 校验分支和暂存范围。非本人负责的产品，每次切换前单独询问。不得用项目 ID、目录、日期或一次授权换默认线。正式发布只走原控制器内置门禁。
+
 - 从本次任务和授权阶段出发。主执行者负责调查、代码比较、修复、进度和汇报；只在确需抓取、构建、设备、发布或外部写入等专项操作时调用对应入口，复用仍有效的输入与回执，不重复执行控制器已有的检查，也不跳过其内置门禁。
-- 每个选中固件 Bug（含“查下一个”）及移植：看原始问题、目标实际代码和相关提交。优先核对指定分支，否则查相关兄弟分支；比较真实差异、后续覆盖及目标等效实现。已等效不重改，适用才最小移植；找不到就据源码独立分析，不冒称移植。产品行为冲突或范围不明时只问影响决定的差异。
 - “抓 Bug / 现在还有哪些激活”取当前项目激活列表；“查下一个 / 跳过 / 这批还剩哪些”沿用原批次和游标，不刷新整批。跳过保留现场；余项只读核对，区分处理决定、代码、交付、实测和禅道最后观察。需要恢复或对账时按 `%USERPROFILE%\.codex\skills-index\zentao\index.md`，不新增强制台账。
-- Follow current Skill descriptions and the project's `AGENTS.md` or `.codex-project/index.md`; consult `%USERPROFILE%\.codex\skills-index\index.md` only when routing is missing or unclear. ASR-specific configuration and delivery rules live in `%USERPROFILE%\.codex\skills-index\firmware\index.md` and owning Skills.
+- Follow current Skill descriptions and the project's `AGENTS.md` or `.codex-project/index.md`; consult `%USERPROFILE%\.codex\skills-index\index.md` only when routing is missing or unclear. For firmware investigations, ports, and ASR-specific configuration and delivery, follow `%USERPROFILE%\.codex\skills-index\firmware\index.md` and owning Skills.
 - Use live Git/source identity and confirmed build settings. Before source edits, capture branch, HEAD and dirty state once; preserve unrelated changes. Refresh identity/configuration only as needed, and reuse owner/controller checks and receipts.
 - Cross-branch, protocol, build, flash, release, device and external-system work use their owners. Skills, local snapshots and memory operations do not expand authorization to other projects/branches, commits/pushes, device actions, releases or external writes.
 - If a required active Skill is absent from the catalog, read `%USERPROFILE%\.codex\skills\<skill-name>\SKILL.md`. For Skill registration/routing maintenance or requested usage statistics, use `%USERPROFILE%\.codex\scripts\skill-maintenance\maintenance.md`.
