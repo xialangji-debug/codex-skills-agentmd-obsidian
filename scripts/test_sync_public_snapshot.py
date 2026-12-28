@@ -125,6 +125,18 @@ class PublicSnapshotSyncTests(unittest.TestCase):
         command.extend(mode)
         return subprocess.run(command, capture_output=True, text=True)
 
+    def test_public_branch_policy_hides_product_and_preserves_other_rules(self) -> None:
+        source = self.codex_home / "AGENTS.md"
+        original = "- ASR360x 验证目标。示例产品不属本人负责，每次切换前单独询问。保留门禁。\n下一条\n"
+        source.write_text(original, encoding="utf-8")
+        result = self.run_sync("--apply", denylist=self.denylist)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(source.read_text(encoding="utf-8"), original)
+        self.assertEqual(
+            (self.repo / "AGENTS.md").read_text(encoding="utf-8"),
+            original.replace("示例产品不属本人负责", "非本人负责的产品"),
+        )
+
     def test_dry_run_does_not_modify_repository(self) -> None:
         result = self.run_sync(denylist=self.denylist)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -288,6 +288,12 @@ def build_candidate(
         text = rules.read_text(encoding="utf-8")
         text = re.sub(r"(?m)^- `Desktop/inside` .*?$",
                       "- Reuse clean, idle shared checkouts; ask before creating another checkout.", text)
+        # Keep the branch approval policy without publishing product names.
+        text = re.sub(
+            r"(?m)^(- ASR360x [^\n]*?。)[^。\n]*?不属本人负责，每次切换前单独询问。",
+            r"\g<1>非本人负责的产品，每次切换前单独询问。",
+            text,
+        )
         rules.write_text(text, encoding="utf-8", newline="\n")
 
     readme_path = repo_root / "README.md"

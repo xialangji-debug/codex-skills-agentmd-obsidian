@@ -136,7 +136,7 @@ def match_mapping(info: RepoInfo, project_map: Path | None = None) -> Mapping:
     candidates: list[Mapping] = []
     tokens_text = " ".join([info.name, info.branch, info.yl_device_name, info.yl_device_ver, info.yl_hw_ver])
     for branches, yl_versions, local_tokens, mapping in parse_project_map(project_map or PROJECT_MAP):
-        branch_hit = any(b and b in info.branch for b in branches)
+        branch_hit = info.branch in branches  # Legacy key branch_contains stores complete branch names.
         ver_hit = any(v and v in info.yl_device_ver for v in yl_versions)
         if branch_hit and (not yl_versions or ver_hit):
             matches.append(mapping)
@@ -149,7 +149,7 @@ def match_mapping(info: RepoInfo, project_map: Path | None = None) -> Mapping:
             return matches[0]
         return Mapping([], [], "", "", "", "Multiple project-map matches; confirm the exact product.", "needs-confirmation")
     if candidates:
-        return replace(candidates[0], status="needs-confirmation", note="Candidate only: branch/version constraints were not fully matched.")
+        return replace(candidates[0], project_id="", product_id="", status="needs-confirmation", note="Candidate only: branch/version constraints were not fully matched.")
     return Mapping([], [], "", "", "", "No confirmed project-map match.", "unconfirmed")
 
 
@@ -248,11 +248,13 @@ def context_from_info(info: RepoInfo, mapping: Mapping | None = None) -> dict:
     mapping = mapping or match_mapping(info)
     names = list(dict.fromkeys(mapping.zentao_names))
     products = list(dict.fromkeys(mapping.product_names))
-    project_name = names[0] if len(names) == 1 else "未确认"
+    # Two verified numeric IDs in one exact mapping may have legacy display aliases.
+    unique_name = len(names) == 1 or bool(names and mapping.project_id and mapping.product_id)
+    project_name = names[0] if unique_name else "未确认"
     product_name = products[0] if len(products) == 1 else (project_name if not products else "未确认")
     verified = mapping.verified.lower()
     legacy = verified in {"true", "yes", "confirmed"} or bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", verified))
-    confirmed = bool(mapping.project_id and (mapping.status == "confirmed" or (not mapping.status and legacy)) and len(names) == 1 and len(products) <= 1 and product_name != "未确认")
+    confirmed = bool((mapping.project_id or mapping.product_id) and (mapping.status == "confirmed" or (not mapping.status and legacy)) and unique_name and len(products) <= 1 and product_name != "未确认")
     repo_id = repository_id(info)
     variant_id = identity_hash(product_name, 12) if product_name not in {"", "未确认"} else ""
     target_source = "|".join(" ".join(value.split()) for value in [repo_id, info.branch, info.yl_device_ver, variant_id])
@@ -264,7 +266,7 @@ def context_from_info(info: RepoInfo, mapping: Mapping | None = None) -> dict:
         "target_id": hashlib.sha256(target_source.encode("utf-8")).hexdigest()[:16],
         "mapping_status": "confirmed" if confirmed else "needs-confirmation",
         "project_name": project_name, "product_name": product_name,
-        "project_id": mapping.project_id, "product_id": mapping.product_id,
+        "project_id": mapping.project_id if confirmed else "", "product_id": mapping.product_id if confirmed else "",
         "mapping_source": PROJECT_MAP_SOURCE, "mapping_note": mapping.note,
     }
 

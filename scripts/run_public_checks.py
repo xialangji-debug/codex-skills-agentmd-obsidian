@@ -100,6 +100,7 @@ def install_smoke_test(temp_root: Path) -> None:
         codex_home / "scripts" / "asr360x_context.py",
         codex_home / "scripts" / "asr360x_context.ps1",
         codex_home / "scripts" / "asr360x_profile_store.py",
+        codex_home / "scripts" / "asr360x_target.py",
         vault / "Codex" / "AGENTS.md",
     ]
     manifest = json.loads((ROOT / "public-sync-manifest.json").read_text(encoding="utf-8"))
@@ -118,6 +119,7 @@ def install_smoke_test(temp_root: Path) -> None:
             "sys.path.insert(0, str(Path.home() / '.codex' / 'scripts')); "
             "from asr360x_context import read_context; "
             "from asr360x_profile_store import prepare; "
+            "from asr360x_target import guard; "
             "from asr3602_build_profile import validate_adapter",
         ],
     )

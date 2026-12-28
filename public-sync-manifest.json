@@ -19,6 +19,10 @@
       "destination": "runtime/asr360x_profile_store.py"
     },
     {
+      "source": "scripts/asr360x_target.py",
+      "destination": "runtime/asr360x_target.py"
+    },
+    {
       "source": "scripts/asr3602_build_profile.py",
       "destination": "runtime/asr3602_build_profile.py"
     },
